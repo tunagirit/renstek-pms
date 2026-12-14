@@ -65,6 +65,9 @@ The hotel's restaurant and bar point of sale lives in its own repository: **[Ren
   <img src="docs/kat-hizmetleri.png" width="32%" alt="Housekeeping">
 </p>
 
+### 📲 Install as an app
+Open the live demo (or your Renstek Server address) in **Chrome or Edge** and click the install icon in the address bar — or the **Install app** button at the top. Renstek PMS is added to the desktop and Start menu and opens in its own window.
+
 ### 🖥️ Local server
 Install **[Renstek Server](https://github.com/tunagirit/renstek-server)** on a Raspberry Pi and open the app from it: data is stored on the server and every device on the same Wi-Fi sees changes instantly.
 
@@ -99,6 +102,9 @@ Otelin restoran ve bar satış noktası ayrı bir repoda: **[Renstek-POS](https:
 - Fatura ve folyo yönetimi
 - Kanal yöneticisi entegrasyonu
 - PDF / Excel raporları
+
+### 📲 Uygulama olarak yükleme
+Canlı demoyu (veya Renstek Server adresini) **Chrome ya da Edge** ile açın, adres çubuğundaki yükle simgesine ya da üstteki **Uygulamayı yükle** düğmesine tıklayın. Renstek PMS masaüstüne ve başlat menüsüne eklenir, kendi penceresinde açılır.
 
 ### 🖥️ Yerel sunucu
 **[Renstek Server](https://github.com/tunagirit/renstek-server)**'ı bir Raspberry Pi'ye kurup uygulamayı oradan açın: veriler sunucuda saklanır, aynı Wi-Fi ağındaki tüm cihazlar değişiklikleri anında görür.

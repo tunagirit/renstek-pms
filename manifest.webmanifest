@@ -1,0 +1,63 @@
+{
+ "id": "renstek-pms",
+ "name": "Renstek PMS",
+ "short_name": "Renstek PMS",
+ "description": "Otel yönetim sistemi — rezervasyon, kat planı, doluluk takvimi, kat hizmetleri ve bakım.",
+ "lang": "tr",
+ "dir": "ltr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f7f8fa",
+ "theme_color": "#F26B1F",
+ "categories": [
+  "business",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "assets/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "assets/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "docs/panel.png",
+   "sizes": "1440x900",
+   "form_factor": "wide",
+   "type": "image/png"
+  },
+  {
+   "src": "docs/kat-plani.png",
+   "sizes": "1440x900",
+   "form_factor": "wide",
+   "type": "image/png"
+  },
+  {
+   "src": "docs/takvim.png",
+   "sizes": "1440x900",
+   "form_factor": "wide",
+   "type": "image/png"
+  }
+ ]
+}

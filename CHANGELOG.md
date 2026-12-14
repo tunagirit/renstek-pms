@@ -1,5 +1,12 @@
 # Değişiklik Günlüğü
 
+## [1.0.1] – 2026-12-14
+
+### Eklenenler
+- **Uygulama olarak yükleme (PWA):** Windows, macOS veya Linux'ta Chrome / Edge adres çubuğundaki yükle simgesiyle ya da üst çubuktaki **Uygulamayı yükle** düğmesiyle masaüstüne ve başlat menüsüne eklenir; kendi penceresinde açılır
+- **Çevrimdışı açılış:** uygulama bir kez açıldıktan sonra internet ya da sunucu bağlantısı olmadan da açılır; bağlantı gelince en güncel sürüm kendiliğinden yüklenir
+- Uygulama simgeleri (192, 512 px ve Android için uyarlanabilir simge)
+
 ## [1.0.0] – 2026-12-14
 
 İlk sürüm.
