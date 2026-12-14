@@ -1,5 +1,10 @@
 # Değişiklik Günlüğü
 
+## [1.0.2] – 2026-12-14
+
+### Düzeltilenler
+- **Tarayıcıda kullanım:** sayfa tarayıcıda açıldığında hangi düğmeye basılırsa basılsın uygulamayı yükleme penceresi açılıyordu; artık yalnızca **Uygulamayı yükle** düğmesi yükleme penceresini açar. Yüklemek isteğe bağlıdır, uygulama tarayıcıda da normal çalışır
+
 ## [1.0.1] – 2026-12-14
 
 ### Eklenenler
