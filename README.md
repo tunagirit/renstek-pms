@@ -65,6 +65,9 @@ The hotel's restaurant and bar point of sale lives in its own repository: **[Ren
   <img src="docs/kat-hizmetleri.png" width="32%" alt="Housekeeping">
 </p>
 
+### 🖥️ Local server
+Install **[Renstek Server](https://github.com/tunagirit/renstek-server)** on a Raspberry Pi and open the app from it: data is stored on the server and every device on the same Wi-Fi sees changes instantly.
+
 ---
 
 <a id="türkçe"></a>
@@ -96,6 +99,9 @@ Otelin restoran ve bar satış noktası ayrı bir repoda: **[Renstek-POS](https:
 - Fatura ve folyo yönetimi
 - Kanal yöneticisi entegrasyonu
 - PDF / Excel raporları
+
+### 🖥️ Yerel sunucu
+**[Renstek Server](https://github.com/tunagirit/renstek-server)**'ı bir Raspberry Pi'ye kurup uygulamayı oradan açın: veriler sunucuda saklanır, aynı Wi-Fi ağındaki tüm cihazlar değişiklikleri anında görür.
 
 ### ▶️ Canlı demo
 - PMS: **https://tunagirit.github.io/renstek-pms/**

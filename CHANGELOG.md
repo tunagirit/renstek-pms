@@ -5,6 +5,7 @@
 İlk sürüm.
 
 ### Eklenenler
+- **Renstek Server ile yerel ağda çalışma:** [Renstek Server](https://github.com/tunagirit/renstek-server) (ör. Raspberry Pi) üzerinden açıldığında veriler sunucuda saklanır ve cihazlar arasında anında eşitlenir; bağlantı koparsa değişiklikler cihazda bekler
 - **Genel bakış:** doluluk, ADR, RevPAR, aylık gelir, 14 günlük doluluk grafiği, oda durumu, bugünkü giriş/çıkış, kanal geliri, son işlemler
 - **Örnek otel:** 8 kat, 192 oda, 7 oda tipi ve oda özellikleri (deniz manzarası, balkon, jakuzi, engelli erişimi vb.)
 - **Kat planı:** bina kesiti, özellik filtreleri, birden fazla odayı tek seferde ayırma
