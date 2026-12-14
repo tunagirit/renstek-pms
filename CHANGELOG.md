@@ -1,0 +1,20 @@
+# Değişiklik Günlüğü
+
+## [1.0.0] – 2026-12-14
+
+İlk sürüm.
+
+### Eklenenler
+- **Genel bakış:** doluluk, ADR, RevPAR, aylık gelir, 14 günlük doluluk grafiği, oda durumu, bugünkü giriş/çıkış, kanal geliri, son işlemler
+- **Örnek otel:** 8 kat, 192 oda, 7 oda tipi ve oda özellikleri (deniz manzarası, balkon, jakuzi, engelli erişimi vb.)
+- **Kat planı:** bina kesiti, özellik filtreleri, birden fazla odayı tek seferde ayırma
+- **Doluluk takvimi:** oda × gün şerit görünümü, bakım blokları
+- **Rezervasyonlar:** arama ve filtreler, tahsilat, tarih/oda değiştirme, iptal, no-show, VIP
+- **Odalar:** oda düzenleme, toplu bakım planlama ve tip değiştirme
+- **Bakım & arıza:** tarih aralığıyla bakım, çakışma uyarısı, kayıp gelir, misafirleri otomatik taşıma
+- **Kat hizmetleri:** temizlik durumları, kat sorumlusu atama, toplu onay
+- **Fiyat & sezon:** taban fiyatlar, sezonlar, hafta sonu farkı, pansiyon fiyatları, 60 günlük önizleme
+- **Misafirler:** konaklama geçmişi, harcama, VIP, uyruk dağılımı
+- **Ayarlar:** bina yapısı, personel, tema (açık / karanlık / otomatik), animasyon, veri dışa/içe aktarma
+- **Renstek POS bağlantısı:** odaya yazılan restoran ve bar harcamaları rezervasyonda “Ekstralar (POS)” olarak görünür ve bakiyeye eklenir
+- Renstek kurumsal kimliği: logo, turuncu vurgu rengi, Inter yazı tipi
