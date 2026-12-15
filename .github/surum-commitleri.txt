@@ -1,0 +1,12 @@
+# Sürüm numaraları baştan sıralı hale getirildiğinde (eski numara → yeni numara) eski sürümlerin commit'leri.
+# Release iş akışı bir sürümün etiketini oluştururken önce buraya bakar.
+
+1.0.0 eefbf65c1da56799be486f8473fb19d61f0bc373   # eski v1.0.0
+1.0.1 a7268f8d75d88c60e16a881c08a9d61965c9384f   # eski v1.0.1
+1.0.2 9caa03401cd5f50862c6601dad76c668b9f13730   # eski v1.0.2
+1.0.3 5ea132f6ca9697cedd6b654095eee08b60cf7aad   # eski v1.0.3
+1.0.4 82e131e3540b8bd3d06aea02ee55f1a7cd37a883   # eski v1.1.0
+1.0.5 d972bb116b1495c428a7c87322230ba0851e6925   # eski v1.2.0
+1.0.6 cce94268b95601d5ecd7802f4a317e448f6d69a7   # eski v1.2.1
+1.0.7 61a80358b0ab7340980c55c8bbdedc0fdb2d1c47   # eski v1.3.0
+1.0.8 27c6a7fecaed81de54944e3e9d1da8a52fe1dfa3   # eski v1.4.0
