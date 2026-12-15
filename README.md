@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://tunagirit.github.io/renstek-pos/"><img src="https://img.shields.io/badge/▶_POS_live_demo-111827?style=for-the-badge" alt="POS live demo"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/version-v1.0.9-455a64?style=for-the-badge" alt="v1.0.9">
+  <img src="https://img.shields.io/badge/version-v1.1.0-455a64?style=for-the-badge" alt="v1.1.0">
 </p>
 
 <p align="center">

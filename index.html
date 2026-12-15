@@ -10,7 +10,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Renstek PMS">
-<script src="pwa.js?v=3"></script>
+<script src="pwa.js?v=4"></script>
 <title>Renstek PMS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -578,6 +578,15 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
         continue;
       }
       if (res.status === 409) { rebase(k, res.body.version, res.body.data); continue; }
+      if (res.status === 402 && res.body && 'data' in res.body) {
+        // demo süresi doldu: sunucu yeni kayıt kabul etmiyor; cihazdaki değişiklik geri alınır, sunucudaki hal gösterilir
+        const text = res.body.data == null ? null : JSON.stringify(res.body.data);
+        S.meta[k] = { version: res.body.version || 0, snap: text }; saveMeta(k);
+        if (text != null) writeLocal(k, text);
+        S.pending.delete(k); status();
+        window.dispatchEvent(new CustomEvent('renstek-readonly', { detail: { key: k, error: res.body.error } }));
+        return;
+      }
       console.warn('RenstekSync: kaydedilemedi', k, res.status, res.body); retryLater(k); return;
     }
     retryLater(k);
@@ -673,7 +682,7 @@ RenstekSync.ready.then(() => {
 /* =====================================================================
    Renstek PMS — v1.0.1  (yönetim paneli)
    ===================================================================== */
-const VERSION = '1.0.9';
+const VERSION = '1.1.0';
 const KEY = 'renstek-pms-v1';
 
 /* ---------- küçük yardımcılar ---------- */
@@ -1768,16 +1777,17 @@ const A = {
   // ayarlar
   stars: t => { S.hotel.stars = +t.dataset.v; afterChange(); },
   saveStruct: () => { const f = clamp(+$('#stF').value || 1, 1, 30), r = clamp(+$('#stR').value || 1, 1, 2), p = clamp(+$('#stP').value || 2, 2, 20);
+    if (window.RenstekDemo && !RenstekDemo.ok('rooms', f * r * p)) return;
     S.structure = { floors: f, rows: r, perRow: p }; S.rooms = buildRooms(S.structure, S.rooms); for (let i = 1; i <= f; i++) if (!S.hkFloor[i]) S.hkFloor[i] = S.staff.find(s => s.role === 'Oda görevlisi')?.id;
     UI.floor = clamp(UI.floor, 1, f); if (UI.tapeFloor !== 'ALL') UI.tapeFloor = clamp(UI.tapeFloor, 1, f); UI.sel.clear(); log(`Bina yapısı güncellendi: ${f} kat, ${S.rooms.length} oda`, 'plan'); afterChange(`Yapı güncellendi · ${S.rooms.length} oda`); },
-  addStaff: () => { S.staff.push({ id: uid('p'), name: 'Yeni personel', role: 'Oda görevlisi' }); afterChange(); },
+  addStaff: () => { if (window.RenstekDemo && !RenstekDemo.ok('staff', S.staff.length + 1)) return; S.staff.push({ id: uid('p'), name: 'Yeni personel', role: 'Oda görevlisi' }); afterChange(); },
   delStaff: t => { S.staff = S.staff.filter(s => s.id !== t.dataset.id); afterChange('Personel silindi'); },
   setTheme: t => { S.theme = t.dataset.v; applyTheme(); afterChange(); },
   setMotion: t => { S.motion = t.dataset.v; applyMotion(); afterChange(); },
-  export: () => { const txt = JSON.stringify(S); openDlg(`${dhead(ic('copy', 'l'), 'Dışa aktar', Math.round(txt.length / 1024) + ' KB veri')}<div class="tf"><label>Yedek (JSON)</label><textarea id="expTxt" rows="8" readonly>${esc(txt)}</textarea></div><div class="dfoot"><button class="btn btn-text" data-a="close">Kapat</button><button class="btn btn-filled" data-a="copyExp">${ic('copy', 's')} Kopyala</button></div>`); },
+  export: () => { if (window.RenstekDemo && !RenstekDemo.allow('export')) return; const txt = JSON.stringify(S); openDlg(`${dhead(ic('copy', 'l'), 'Dışa aktar', Math.round(txt.length / 1024) + ' KB veri')}<div class="tf"><label>Yedek (JSON)</label><textarea id="expTxt" rows="8" readonly>${esc(txt)}</textarea></div><div class="dfoot"><button class="btn btn-text" data-a="close">Kapat</button><button class="btn btn-filled" data-a="copyExp">${ic('copy', 's')} Kopyala</button></div>`); },
   copyExp: () => { const t = $('#expTxt'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('Panoya kopyalandı'), () => { try { document.execCommand('copy'); toast('Panoya kopyalandı'); } catch (e) { toast('Metni seçip kendiniz kopyalayın'); } }); },
   import: () => openDlg(`${dhead(ic('down', 'l'), 'İçe aktar', 'Mevcut verinin yerine geçer')}<div class="tf"><label>Yedek JSON'unu yapıştırın</label><textarea id="impTxt" rows="8"></textarea></div><div class="dfoot"><button class="btn btn-text" data-a="close">Vazgeç</button><button class="btn btn-filled" data-a="doImport">İçe aktar</button></div>`),
-  doImport: () => { try { const d = JSON.parse($('#impTxt').value); if (!d.rooms || !d.res || !d.types) throw 0; S = d; save(); closeDlg(); applyTheme(); applyMotion(); UI.sel.clear(); go('panel'); toast('Veri içe aktarıldı'); } catch (e) { toast('Geçersiz yedek verisi'); } },
+  doImport: () => { if (window.RenstekDemo && !RenstekDemo.allow('import')) return; try { const d = JSON.parse($('#impTxt').value); if (!d.rooms || !d.res || !d.types) throw 0; S = d; save(); closeDlg(); applyTheme(); applyMotion(); UI.sel.clear(); go('panel'); toast('Veri içe aktarıldı'); } catch (e) { toast('Geçersiz yedek verisi'); } },
   reset: () => openDlg(`${dhead(ic('alert', 'l'), 'Demo veriye sıfırla', 'Tüm rezervasyonlar, bakım kayıtları ve ayarlar silinir')}<div class="muted">Bu işlem geri alınamaz. Önce “Dışa aktar” ile yedek almanız önerilir.</div><div class="dfoot"><button class="btn btn-text" data-a="close">Vazgeç</button><button class="btn btn-err" data-a="doReset">Sıfırla</button></div>`),
   doReset: () => { const th = S.theme, mo = S.motion; S = seed(); S.theme = th; S.motion = mo; applySetup(); fixUI(); save(); closeDlg(); UI.sel.clear(); go('panel'); toast('Demo veri yüklendi'); }
 };
