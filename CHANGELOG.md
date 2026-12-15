@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü
 
+## [1.2.0] – 2026-12-15
+
+### Eklenenler
+- **Windows uygulaması:** `renstek-pms-<sürüm>-setup.exe` ile Renstek PMS kendi uygulaması olarak kurulur (Rust/Tauri). İlk açılışta sunucu ağda otomatik aranır ya da IP adresi yazılır; adres saklanır, sonraki açılışlarda doğrudan bağlanır. Dosya Renstek Server ana sayfasındaki **Cihaz uygulamaları** bölümünden indirilebilir
+- Uygulamanın içinde üstte **Sunucu** düğmesi: bağlı sunucuyu değiştirir
+
 ## [1.1.0] – 2026-12-15
 
 ### Eklenenler

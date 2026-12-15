@@ -17,6 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Space+Grotesk:wght@500..700&display=swap" rel="stylesheet">
 <style>
 html:not([data-pwa=can]):not([data-pwa=ios]) .pwa-btn{display:none!important}
+html:not([data-pwa=shell]) .shell-btn{display:none!important}
 /* ============ Renstek design tokens — corporate ============ */
 :root{
   --brand:#F26B1F; --primary:#e05a0c; --on-primary:#fff; --primary-container:#fff0e6; --on-primary-container:#8a3305;
@@ -399,6 +400,7 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
       <div style="min-width:0"><h1 id="pgTitle">Genel bakış</h1><div class="sub" id="pgSub"></div></div>
       <div class="spacer"></div>
       <label class="search"><svg class="ic s"><use href="#i-search"/></svg><input id="gsearch" placeholder="Misafir, oda no, rezervasyon no ara…" autocomplete="off"></label>
+      <button class="btn btn-tonal btn-sm shell-btn" data-shell-settings title="Bağlı sunucuyu değiştir"><svg class="ic s"><use href="#i-set"/></svg>Sunucu</button>
       <button class="btn btn-tonal btn-sm pwa-btn" data-pwa-install title="Renstek PMS'i bu bilgisayara uygulama olarak yükle"><svg class="ic s"><use href="#i-install"/></svg>Uygulamayı yükle</button>
       <button class="ibtn tonal" data-a="theme" title="Temayı değiştir" id="themeBtn"></button>
     </header>
@@ -671,7 +673,7 @@ RenstekSync.ready.then(() => {
 /* =====================================================================
    Renstek PMS — v1.0.1  (yönetim paneli)
    ===================================================================== */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const KEY = 'renstek-pms-v1';
 
 /* ---------- küçük yardımcılar ---------- */

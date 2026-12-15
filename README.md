@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://tunagirit.github.io/renstek-pos/"><img src="https://img.shields.io/badge/▶_POS_live_demo-111827?style=for-the-badge" alt="POS live demo"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/version-v1.1.0-455a64?style=for-the-badge" alt="v1.1.0">
+  <img src="https://img.shields.io/badge/version-v1.2.0-455a64?style=for-the-badge" alt="v1.2.0">
 </p>
 
 <p align="center">
@@ -66,7 +66,9 @@ The hotel's restaurant and bar point of sale lives in its own repository: **[Ren
 </p>
 
 ### 📲 Install as an app
-Open the live demo (or your Renstek Server address) in **Chrome or Edge** and click the install icon in the address bar — or the **Install app** button at the top. Renstek PMS is added to the desktop and Start menu and opens in its own window.
+**Windows app (EXE):** download `renstek-pms-<version>-setup.exe` from the Renstek Server home page (*Cihaz uygulamaları*) or from [Releases](https://github.com/tunagirit/renstek-pms/releases/latest) and install it. On first start the app finds the server on the network by itself (*Ağda ara*) or you type its IP address; the **Sunucu** button at the top changes it later.
+
+**Without installing:** Open the live demo (or your Renstek Server address) in **Chrome or Edge** and click the install icon in the address bar — or the **Install app** button at the top. Renstek PMS is added to the desktop and Start menu and opens in its own window.
 
 ### 🖥️ Local server
 Install **[Renstek Server](https://github.com/tunagirit/renstek-server)** on a small in-house server (mini PC, Raspberry Pi, Linux or Windows) and open the app from it: data is stored on the server and every device on the same Wi-Fi sees changes instantly.
@@ -106,7 +108,9 @@ Otelin restoran ve bar satış noktası ayrı bir repoda: **[Renstek-POS](https:
 - PDF / Excel raporları
 
 ### 📲 Uygulama olarak yükleme
-Canlı demoyu (veya Renstek Server adresini) **Chrome ya da Edge** ile açın, adres çubuğundaki yükle simgesine ya da üstteki **Uygulamayı yükle** düğmesine tıklayın. Renstek PMS masaüstüne ve başlat menüsüne eklenir, kendi penceresinde açılır.
+**Windows uygulaması (EXE):** `renstek-pms-<sürüm>-setup.exe` dosyasını Renstek Server ana sayfasından (*Cihaz uygulamaları*) ya da [Releases](https://github.com/tunagirit/renstek-pms/releases/latest) sayfasından indirip kurun. İlk açılışta uygulama sunucuyu ağda kendisi bulur (*Ağda ara*) ya da IP adresini yazarsınız; sonradan üstteki **Sunucu** düğmesiyle değiştirilir.
+
+**Kurmadan:** Canlı demoyu (veya Renstek Server adresini) **Chrome ya da Edge** ile açın, adres çubuğundaki yükle simgesine ya da üstteki **Uygulamayı yükle** düğmesine tıklayın. Renstek PMS masaüstüne ve başlat menüsüne eklenir, kendi penceresinde açılır.
 
 ### 🖥️ Yerel sunucu
 **[Renstek Server](https://github.com/tunagirit/renstek-server)**'ı işletmedeki küçük bir sunucuya (mini PC, Raspberry Pi; Linux veya Windows) kurup uygulamayı oradan açın: veriler sunucuda saklanır, aynı Wi-Fi ağındaki tüm cihazlar değişiklikleri anında görür.
