@@ -673,7 +673,7 @@ RenstekSync.ready.then(() => {
 /* =====================================================================
    Renstek PMS — v1.0.1  (yönetim paneli)
    ===================================================================== */
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const KEY = 'renstek-pms-v1';
 
 /* ---------- küçük yardımcılar ---------- */
@@ -722,10 +722,17 @@ if (!S || !S.rooms) { S = seed(); }
 /* ---------- sunucudaki işletme kurulumu (Renstek Server → Kurulum) ----------
    Katlar orada blok blok çizilir; oda tipleri, odalar ve kat planı buraya uygulanır. */
 const SETUP_KEY = 'renstek-setup-v1';
+const staffId = n => 'h-' + String(n).trim().toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g, '-');
 function readSetup() { try { const c = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null'); return c && c.done ? c : null; } catch (e) { return null; } }
 function applySetup() {
   const c = readSetup(); if (!c || S.setupRev === c.rev) return false;
   S.biz = c.biz;
+  // otel personeli kurulumdan gelir (PMSM'ye adı ve PIN'iyle girerler; PIN burada tutulmaz)
+  if ((c.hstaff || []).length) {
+    S.staff = c.hstaff.map(p => ({ id: staffId(p.n), name: p.n, role: p.role || 'Oda görevlisi' }));
+    const ids = new Set(S.staff.map(x => x.id)), maids = S.staff.filter(x => x.role === 'Oda görevlisi').map(x => x.id);
+    Object.keys(S.hkFloor).forEach((f, i) => { if (!ids.has(S.hkFloor[f])) S.hkFloor[f] = maids[i % Math.max(1, maids.length)] || ''; });
+  }
   if (c.biz === 'rest' || !(c.floors || []).some(f => Object.keys(f.rooms || {}).length)) { S.setupRev = c.rev; return true; }
   const fresh = !!c.wipe && S.wipeId !== c.wipe;
   if (fresh) { S.res = []; S.maint = []; S.vip = {}; S.log = []; S.wipeId = c.wipe; }   // demo verileri silinir
@@ -740,11 +747,12 @@ function applySetup() {
   });
   // plandan kaldırılan ama rezervasyonu süren odalar listede kalır
   const nos = new Set(rooms.map(r => r.no));
-  S.rooms.forEach(r => { if (!nos.has(r.no) && S.res.some(x => x.room === r.no && (x.status === 'confirmed' || x.status === 'inhouse'))) rooms.push({ ...r, floor: Math.min(r.floor, plan.length), orphan: true }); });
+  S.rooms.forEach(r => { if (!nos.has(r.no) && S.res.some(x => x.room === r.no && (x.status === 'confirmed' || x.status === 'inhouse'))) rooms.push({ ...r, type: S.types[r.type] ? r.type : first, floor: Math.min(r.floor, plan.length), orphan: true }); });
   S.rooms = rooms; S.plan = plan;
   S.structure = { floors: plan.length, rows: 1, perRow: Math.max(1, ...plan.map((x, i) => rooms.filter(r => r.floor === i + 1).length)) };
   const maids = S.staff.filter(x => x.role === 'Oda görevlisi').map(x => x.id);
   for (let f = 1; f <= plan.length; f++) if (!S.hkFloor[f]) S.hkFloor[f] = maids[(f - 1) % Math.max(1, maids.length)] || '';
+  Object.keys(S.hkFloor).forEach(f => { if (+f > plan.length) delete S.hkFloor[f]; });   // kaldırılan katlar
   S.setupRev = c.rev;
   return true;
 }
@@ -1436,6 +1444,8 @@ PAGE_FN.bakim = () => {
 };
 
 /* ---------- 7. Kat hizmetleri ---------- */
+const hm = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const hkWho = r => r.hk === 'dirty' && r.hkStart ? `Temizleniyor · ${r.hkStartBy || ''} · ${hm(r.hkStart)}` : r.hkBy && r.hkAt ? `${HK[r.hk].n} · ${r.hkBy} · ${new Date(r.hkAt).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
 PAGE_FN['kat-hizmetleri'] = () => {
   const fl = UI.hkFloor, cnt = k => S.rooms.filter(r => r.hk === k).length;
   const depToday = new Set(S.res.filter(r => r.out === TODAY && (r.status === 'inhouse' || r.status === 'out')).map(r => r.room));
@@ -1454,9 +1464,12 @@ PAGE_FN['kat-hizmetleri'] = () => {
     ${floors.map(f => { const rs = S.rooms.filter(r => r.floor === f); return `<div style="margin-bottom:18px"><div class="between" style="margin-bottom:8px"><b style="font-size:15px">${f}. kat <span class="muted" style="font-weight:500;font-size:13px">· ${rs.filter(r => r.hk === 'dirty').length} kirli</span></b>
       <div class="tf" style="padding:16px 12px 4px;width:200px"><label>Sorumlu</label><select data-in="hkStaff" data-f="${f}">${hkStaff.map(s => `<option value="${s.id}" ${S.hkFloor[f] === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>
       <div class="hk-grid">${rs.map((r, i) => { const m = mtDay(r.no, TODAY), occ = nightRes(r.no, TODAY); const cls = m ? 'hk-mt' : 'hk-' + r.hk;
-        return `<button class="hk ${cls} stg" style="--i:${i}" data-a="hk" data-no="${r.no}"><b>${r.no}</b><span>${m ? 'Bakımda' : HK[r.hk].n}</span><span>${occ && occ.status === 'inhouse' ? 'Dolu' : 'Boş'}${depToday.has(r.no) ? ' · çıkış' : ''}${arrToday.has(r.no) ? ' · giriş' : ''}</span>
+        return `<button class="hk ${cls} stg" style="--i:${i}" data-a="hk" data-no="${r.no}" title="${esc(hkWho(r))}"><b>${r.no}</b><span>${m ? 'Bakımda' : r.hk === 'dirty' && r.hkStart ? 'Temizleniyor' : HK[r.hk].n}</span><span>${occ && occ.status === 'inhouse' ? 'Dolu' : 'Boş'}${depToday.has(r.no) ? ' · çıkış' : ''}${arrToday.has(r.no) ? ' · giriş' : ''}</span>
           <span class="mini">${arrToday.has(r.no) ? ic('in', 'xs') : ''}${depToday.has(r.no) ? ic('out', 'xs') : ''}</span></button>`; }).join('')}</div></div>`; }).join('')}
-  </div>`;
+  </div>
+  ${(S.lost || []).length ? `<div class="card stg" style="--i:5;margin-top:16px"><div class="between" style="margin-bottom:10px"><b style="font-size:15px">Kayıp eşya</b><span class="muted" style="font-size:13px">Personel telefondan (PMSM) kaydeder</span></div>
+    <table class="tbl" style="font-size:13px">${S.lost.slice().sort((a, b) => (a.status === 'kept' ? 0 : 1) - (b.status === 'kept' ? 0 : 1) || b.t - a.t).slice(0, 40).map(x => `<tr><td class="muted">${new Date(x.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td><b>${x.room ? 'Oda ' + x.room : esc(x.place || '')}</b></td><td>${esc(x.item)}${x.note ? `<div class="muted">${esc(x.note)}</div>` : ''}</td><td class="muted">${esc(x.by || '')}</td>
+      <td class="r">${x.status === 'kept' ? `<button class="btn btn-tonal btn-sm" data-a="lostDone" data-id="${x.id}">Teslim edildi</button>` : `<span class="tag t-ok">Teslim edildi${x.doneAt ? ' · ' + fmt(new Date(x.doneAt).toISOString().slice(0, 10)) : ''}</span>`}</td></tr>`).join('')}</table></div>` : ''}`;
   return { title: 'Kat hizmetleri', sub: `${cnt('dirty')} oda temizlik bekliyor`, html };
 };
 
@@ -1575,11 +1588,11 @@ function resDlg(id) {
     <div class="row" style="margin-bottom:6px"><span class="tag ${ST[r.status].c}">${ST[r.status].n}</span><span class="tag t-mute">${fmt(r.in)} – ${fmt(r.out)} · ${n} gece</span><span class="tag t-mute">${r.ad} yetişkin${r.ch ? ' · ' + r.ch + ' çocuk' : ''}</span><span class="tag t-mute">${BOARD[r.board]}</span></div>
     ${mc.length ? `<div class="sec" style="background:var(--error-container);color:var(--on-error-container)">${ic('alert', 's')} <b>Bu oda ${fmt(mc[0].from)}–${fmt(mc[0].to)} arasında bakımda.</b> Misafiri başka odaya taşıyın.</div>` : ''}
     <div class="grid g2" style="gap:12px">
-      <div class="sec"><div class="st">Ödeme</div><dl class="kv"><dt>Konaklama</dt><dd class="num"><b>${money(r.total)}</b></dd>${r.extra ? `<dt>Ekstralar (POS)</dt><dd class="num">${money(r.extra)}</dd>` : ''}<dt>Ödenen</dt><dd class="num">${money(r.paid)}</dd><dt>Bakiye</dt><dd class="num" style="${bal > 0 ? 'color:var(--error);font-weight:700' : ''}">${money(Math.max(0, bal))}</dd></dl>
+      <div class="sec"><div class="st">Ödeme</div><dl class="kv"><dt>Konaklama</dt><dd class="num"><b>${money(r.total)}</b></dd>${r.extra ? `<dt>Ekstralar</dt><dd class="num">${money(r.extra)}</dd>` : ''}<dt>Ödenen</dt><dd class="num">${money(r.paid)}</dd><dt>Bakiye</dt><dd class="num" style="${bal > 0 ? 'color:var(--error);font-weight:700' : ''}">${money(Math.max(0, bal))}</dd></dl>
         ${bal > 0 && r.status !== 'cancelled' ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap"><div class="tf" style="padding:6px 10px;border-radius:12px;flex:1"><input type="number" id="payAmt" value="${Math.round(bal)}" min="1"></div><button class="btn btn-ok btn-sm" data-a="pay" data-id="${r.id}">Tahsil et</button></div>` : ''}</div>
       <div class="sec"><div class="st">İletişim</div><dl class="kv"><dt>Telefon</dt><dd>${esc(r.phone || '—')}</dd><dt>Uyruk</dt><dd>${r.nat}</dd><dt>Not</dt><dd>${esc(r.note || '—')}</dd></dl></div>
     </div>
-    ${r.folio && r.folio.length ? `<div class="sec"><div class="st">Ekstra harcamalar · Renstek POS</div><table class="tbl" style="font-size:12.5px">${r.folio.slice().reverse().map(f => `<tr><td class="muted">${new Date(f.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(f.outlet)}</td><td class="muted">${esc(f.check)}</td><td class="r num">${money(f.amt)}</td></tr>`).join('')}</table></div>` : ''}
+    ${r.folio && r.folio.length ? `<div class="sec"><div class="st">Ekstra harcamalar · POS ve minibar</div><table class="tbl" style="font-size:12.5px">${r.folio.slice().reverse().map(f => `<tr><td class="muted">${new Date(f.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${esc(f.outlet)}</td><td class="muted">${esc(f.check)}</td><td class="r num">${money(f.amt)}</td></tr>`).join('')}</table></div>` : ''}
     ${live(r) ? `<div class="sec"><div class="st">Tarih değiştir</div><div class="row" style="flex-wrap:nowrap"><div class="tf" style="flex:1"><label>Giriş</label><input type="date" id="edIn" value="${r.in}"></div><div class="tf" style="flex:1"><label>Çıkış</label><input type="date" id="edOut" value="${r.out}"></div><button class="btn btn-tonal btn-sm" data-a="redate" data-id="${r.id}">Güncelle</button></div></div>
     <div class="sec"><div class="st">Oda değiştir · ${alts.length ? 'bu tarihlerde boş ve uygun odalar' : 'uygun boş oda yok'}</div><div class="chips" style="max-height:120px;overflow:auto">${alts.map(x => `<button class="chip" data-a="move" data-id="${r.id}" data-no="${x.no}">${x.no} · ${S.types[x.type].n}${x.type === rm.type ? '' : ' ↕'}</button>`).join('')}</div></div>` : ''}
     <div class="dfoot">
@@ -1600,7 +1613,7 @@ function roomDlg(no) {
       <div class="tf"><label>Oda notu (sadece personel görür)</label><input id="rmNote" value="${esc(r.note)}" placeholder=" "></div>
     </div>
     <div class="sec"><div class="st">Özellikler</div><div class="chips" id="rmFeats">${FEATURES.map(f => `<button class="chip${r.feats.includes(f.k) ? ' on' : ''}" data-a="rmFeat" data-k="${f.k}">${ic(f.i, 'xs')}${f.n}</button>`).join('')}</div></div>
-    <div class="sec"><div class="st">Kat hizmeti</div><div class="seg">${Object.entries(HK).map(([k, v]) => `<button class="${r.hk === k ? 'on' : ''}" data-a="rmHk" data-no="${r.no}" data-v="${k}">${v.n}</button>`).join('')}</div></div>
+    <div class="sec"><div class="st">Kat hizmeti</div><div class="seg">${Object.entries(HK).map(([k, v]) => `<button class="${r.hk === k ? 'on' : ''}" data-a="rmHk" data-no="${r.no}" data-v="${k}">${v.n}</button>`).join('')}</div>${hkWho(r) ? `<div class="muted" style="font-size:12.5px;margin-top:6px">${esc(hkWho(r))}</div>` : ''}</div>
     <div class="grid g2" style="gap:12px">
       <div class="sec"><div class="st">Yaklaşan rezervasyonlar</div>${up.length ? `<div class="list">${up.slice(0, 5).map(x => `<div class="li" data-a="res" data-id="${x.id}"><div class="t"><b>${esc(x.guest)}</b><span>${fmt(x.in)} – ${fmt(x.out)} · ${ST[x.status].n}</span></div></div>`).join('')}</div>` : '<span class="muted" style="font-size:13px">Yok</span>'}</div>
       <div class="sec"><div class="st">Bakım</div>${ms.length ? `<div class="list">${ms.map(m => `<div class="li" data-a="mt" data-id="${m.id}"><div class="t"><b>${esc(m.cat)}</b><span>${fmt(m.from)} – ${fmt(m.to)} · ${esc(m.reason)}</span></div></div>`).join('')}</div>` : '<span class="muted" style="font-size:13px">Planlı bakım yok</span>'}</div>
@@ -1713,7 +1726,8 @@ const A = {
   bulkType: () => openDlg(`${dhead(ic('bed', 'l'), 'Tip değiştir', UI.rooms.bulk.size + ' oda')}<div class="tf"><label>Yeni tip</label><select id="bkType">${Object.entries(S.types).map(([k, v]) => `<option value="${k}">${v.n}</option>`).join('')}</select></div><div class="dfoot"><button class="btn btn-text" data-a="close">Vazgeç</button><button class="btn btn-filled" data-a="bulkTypeSave">Uygula</button></div>`),
   bulkTypeSave: () => { const k = $('#bkType').value; UI.rooms.bulk.forEach(no => room(no).type = k); log(`${UI.rooms.bulk.size} odanın tipi ${S.types[k].n} yapıldı`, 'bed'); UI.rooms.bulk.clear(); closeDlg(); afterChange('Oda tipleri güncellendi'); },
   rmFeat: t => t.classList.toggle('on'),
-  rmHk: t => { room(t.dataset.no).hk = t.dataset.v; save(); render(); roomDlg(t.dataset.no); },
+  rmHk: t => { const r = room(t.dataset.no); r.hk = t.dataset.v; delete r.hkStart; delete r.hkStartBy; save(); render(); roomDlg(t.dataset.no); },
+  lostDone: t => { const x = (S.lost || []).find(z => z.id === t.dataset.id); if (!x) return; x.status = 'returned'; x.doneAt = Date.now(); log(`Kayıp eşya teslim edildi: ${x.item}${x.room ? ' (Oda ' + x.room + ')' : ''}`, 'check'); save(); render(); },
   saveRoom: t => { const r = room(t.dataset.no); r.type = $('#rmType').value; r.note = $('#rmNote').value.trim(); r.feats = $$('#rmFeats .chip.on').map(c => c.dataset.k); log(`${r.no} numaralı oda güncellendi`, 'edit'); closeDlg(); afterChange('Oda kaydedildi'); },
   bookRoom: t => { const no = +t.dataset.no, r = room(no); closeDlg(); UI.floor = r.floor; if (isFree(no, UI.q.in, UI.q.out)) { UI.sel.add(no); go('kroki'); } else { go('kroki'); toast(`${no} seçili tarihlerde müsait değil — tarihleri değiştirin`); } },
   // bakım
@@ -1741,7 +1755,7 @@ const A = {
   fixAll: () => { let ok = 0, no = 0; openMaintConflicts().forEach(({ m, r }) => relocate(r, m.rooms) ? ok++ : no++); afterChange(`${ok} misafir taşındı${no ? ` · ${no} rezervasyon için oda bulunamadı` : ''}`); },
   // kat hizmetleri
   hkFloor: t => { UI.hkFloor = t.dataset.f === 'ALL' ? 'ALL' : +t.dataset.f; UI.enter = true; render(); },
-  hk: t => { const r = room(t.dataset.no); if (mtDay(r.no, TODAY)) { mtDlg(mtDay(r.no, TODAY).id); return; } const order = ['dirty', 'inspect', 'clean', 'dnd']; r.hk = order[(order.indexOf(r.hk) + 1) % order.length]; save(); render(); },
+  hk: t => { const r = room(t.dataset.no); if (mtDay(r.no, TODAY)) { mtDlg(mtDay(r.no, TODAY).id); return; } const order = ['dirty', 'inspect', 'clean', 'dnd']; r.hk = order[(order.indexOf(r.hk) + 1) % order.length]; delete r.hkStart; delete r.hkStartBy; save(); render(); },
   hkAllInspect: () => { let n = 0; S.rooms.forEach(r => { if (r.hk === 'inspect') { r.hk = 'clean'; n++; } }); log(`${n} oda kontrol edilip temize alındı`, 'check'); afterChange(n ? `${n} oda temiz olarak onaylandı` : 'Kontrol bekleyen oda yok'); },
   // fiyat
   wkToggle: () => { S.pricing.weekendOn = !S.pricing.weekendOn; afterChange(); },

@@ -1,5 +1,16 @@
 # Değişiklik Günlüğü
 
+## [1.4.0] – 2026-12-15
+
+### Eklenenler
+- **Renstek PMSM ile çalışma:** otel personelinin telefondan yaptığı temizlik, kontrol, arıza, minibar ve kayıp eşya kayıtları PMS'te anında görünür. Kat hizmetleri sayfasında odanın üzerine gelince kimin ne zaman temizlediği, temizlenmekte olan odalar **Temizleniyor** olarak görünür
+- **Kayıp eşya** listesi (Kat hizmetleri sayfasında); **Teslim edildi** ile kapatılır
+- Minibar harcamaları POS harcamaları gibi misafirin folyosuna ve bakiyesine işlenir
+- Otel personeli (ad, görev) sunucudaki kurulumdan gelir; kat sorumluları bu listeden seçilir
+
+### Düzeltmeler
+- Kurulum demo verileri silinmeden uygulandığında, kurulumdan kaldırılan ama rezervasyonu süren odalar hata veriyordu
+
 ## [1.3.0] – 2026-12-15
 
 ### Eklenenler

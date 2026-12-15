@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://tunagirit.github.io/renstek-pos/"><img src="https://img.shields.io/badge/▶_POS_live_demo-111827?style=for-the-badge" alt="POS live demo"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/version-v1.3.0-455a64?style=for-the-badge" alt="v1.3.0">
+  <img src="https://img.shields.io/badge/version-v1.4.0-455a64?style=for-the-badge" alt="v1.4.0">
 </p>
 
 <p align="center">
@@ -54,6 +54,9 @@ The live demo opens with a sample 8-floor, 192-room hotel. Changes you make stay
 
 ### 🧾 Renstek POS & POSM
 The hotel's restaurant and bar point of sale lives in its own repository: **[Renstek-POS](https://github.com/tunagirit/renstek-pos)**. Waiters take orders on their phones with **[Renstek-POSM](https://github.com/tunagirit/renstek-posm)**. Room charges from the POS appear on the guest's reservation in the PMS and are added to the balance.
+
+### 📱 Renstek PMSM
+Housekeeping, inspection, maintenance, minibar and lost & found on staff phones: **[Renstek-PMSM](https://github.com/tunagirit/renstek-pmsm)**. Every change appears live in the PMS.
 
 ### ▶️ Live demo
 - PMS: **https://tunagirit.github.io/renstek-pms/**
@@ -100,6 +103,9 @@ Canlı demo, 8 katlı ve 192 odalı örnek bir otelle açılır. Yaptığın de�
 
 ### 🧾 Renstek POS ve POSM
 Otelin restoran ve bar satış noktası ayrı bir repoda: **[Renstek-POS](https://github.com/tunagirit/renstek-pos)**. Garsonlar siparişi telefondan **[Renstek-POSM](https://github.com/tunagirit/renstek-posm)** ile alır. POS'ta odaya yazılan harcamalar PMS'te misafirin rezervasyonunda görünür ve bakiyeye eklenir.
+
+### 📱 Renstek PMSM
+Kat hizmetleri, kontrol, arıza, minibar ve kayıp eşya personelin telefonunda: **[Renstek-PMSM](https://github.com/tunagirit/renstek-pmsm)**. Her değişiklik PMS'te anında görünür.
 
 ### 🛣️ Yol haritası
 - Çok kullanıcılı çalışma ve rol bazlı yetki (resepsiyon, kat hizmetleri, teknik servis)
