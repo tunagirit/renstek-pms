@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://tunagirit.github.io/renstek-pos/"><img src="https://img.shields.io/badge/▶_POS_live_demo-111827?style=for-the-badge" alt="POS live demo"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/version-v1.2.1-455a64?style=for-the-badge" alt="v1.2.1">
+  <img src="https://img.shields.io/badge/version-v1.3.0-455a64?style=for-the-badge" alt="v1.3.0">
 </p>
 
 <p align="center">
@@ -66,7 +66,7 @@ The hotel's restaurant and bar point of sale lives in its own repository: **[Ren
 </p>
 
 ### 📲 Install as an app
-**Windows app (EXE):** download `renstek-pms-<version>-setup.exe` from the Renstek Server home page (*Cihaz uygulamaları*) or from [Releases](https://github.com/tunagirit/renstek-pms/releases/latest) and install it. On first start the app finds the server on the network by itself (*Ağda ara*) or you type its IP address; the **Sunucu** button at the top changes it later.
+**Desktop app (Windows, macOS, Linux):** download `renstek-pms-<version>-setup.exe` (Windows), `-macos.dmg` (macOS) or `-linux.AppImage` / `-linux.deb` (Linux) from the Renstek Server home page (*Cihaz uygulamaları*) or from [Releases](https://github.com/tunagirit/renstek-pms/releases/latest) and install it (macOS: the first time, right-click the app → **Open**). On first start the app finds the server on the network by itself (*Ağda ara*) or you type its IP address; the **Sunucu** button at the top changes it later.
 
 **Without installing:** Open the live demo (or your Renstek Server address) in **Chrome or Edge** and click the install icon in the address bar — or the **Install app** button at the top. Renstek PMS is added to the desktop and Start menu and opens in its own window.
 
@@ -108,7 +108,7 @@ Otelin restoran ve bar satış noktası ayrı bir repoda: **[Renstek-POS](https:
 - PDF / Excel raporları
 
 ### 📲 Uygulama olarak yükleme
-**Windows uygulaması (EXE):** `renstek-pms-<sürüm>-setup.exe` dosyasını Renstek Server ana sayfasından (*Cihaz uygulamaları*) ya da [Releases](https://github.com/tunagirit/renstek-pms/releases/latest) sayfasından indirip kurun. İlk açılışta uygulama sunucuyu ağda kendisi bulur (*Ağda ara*) ya da IP adresini yazarsınız; sonradan üstteki **Sunucu** düğmesiyle değiştirilir.
+**Masaüstü uygulaması (Windows, macOS, Linux):** `renstek-pms-<sürüm>-setup.exe` (Windows), `-macos.dmg` (macOS) ya da `-linux.AppImage` / `-linux.deb` (Linux) dosyasını Renstek Server ana sayfasından (*Cihaz uygulamaları*) ya da [Releases](https://github.com/tunagirit/renstek-pms/releases/latest) sayfasından indirip kurun (macOS'ta ilk seferde uygulamaya sağ tıklayıp **Aç** deyin). İlk açılışta uygulama sunucuyu ağda kendisi bulur (*Ağda ara*) ya da IP adresini yazarsınız; sonradan üstteki **Sunucu** düğmesiyle değiştirilir.
 
 **Kurmadan:** Canlı demoyu (veya Renstek Server adresini) **Chrome ya da Edge** ile açın, adres çubuğundaki yükle simgesine ya da üstteki **Uygulamayı yükle** düğmesine tıklayın. Renstek PMS masaüstüne ve başlat menüsüne eklenir, kendi penceresinde açılır.
 
