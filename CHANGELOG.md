@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü
 
+## [1.1.0] – 2026-12-15
+
+### Eklenenler
+- **Renstek Server kurulumu:** sunucudan açıldığında otel adı, oda tipleri (kapasite, gecelik fiyat), katlar ve odalar sunucudaki işletme kurulumundan gelir; değişiklikler sayfa yenilemeden uygulanır
+- **Blok blok kat planı:** kurulumda çizilen katlar **Kat planı** sayfasında aynen görünür: odalar çizildikleri şekil ve boyutta, koridor, merdiven, asansör ve ortak alanlarla. Doluluk, bakım, kirli oda ve özellik simgeleri plan üzerinde gösterilir
+- Kurulumdan kaldırılan ama rezervasyonu süren odalar listede kalır, rezervasyonlar silinmez
+- Ayarlar → Bina yapısı kartından kurulum sayfası açılır
+
 ## [1.0.3] – 2026-12-14
 
 ### Düzeltilenler

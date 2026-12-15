@@ -11,7 +11,7 @@
   &nbsp;
   <a href="https://tunagirit.github.io/renstek-pos/"><img src="https://img.shields.io/badge/▶_POS_live_demo-111827?style=for-the-badge" alt="POS live demo"></a>
   &nbsp;
-  <img src="https://img.shields.io/badge/version-v1.0.3-455a64?style=for-the-badge" alt="v1.0.3">
+  <img src="https://img.shields.io/badge/version-v1.1.0-455a64?style=for-the-badge" alt="v1.1.0">
 </p>
 
 <p align="center">
@@ -71,6 +71,8 @@ Open the live demo (or your Renstek Server address) in **Chrome or Edge** and cl
 ### 🖥️ Local server
 Install **[Renstek Server](https://github.com/tunagirit/renstek-server)** on a small in-house server (mini PC, Raspberry Pi, Linux or Windows) and open the app from it: data is stored on the server and every device on the same Wi-Fi sees changes instantly.
 
+Design your business on the server's **setup** page (`http://<server>:3000/kurulum`): floors are drawn block by block, rooms and room types are defined there and the app picks it up automatically.
+
 ---
 
 <a id="türkçe"></a>
@@ -108,6 +110,8 @@ Canlı demoyu (veya Renstek Server adresini) **Chrome ya da Edge** ile açın, a
 
 ### 🖥️ Yerel sunucu
 **[Renstek Server](https://github.com/tunagirit/renstek-server)**'ı işletmedeki küçük bir sunucuya (mini PC, Raspberry Pi; Linux veya Windows) kurup uygulamayı oradan açın: veriler sunucuda saklanır, aynı Wi-Fi ağındaki tüm cihazlar değişiklikleri anında görür.
+
+İşletmenizi sunucunun **kurulum** sayfasında (`http://<sunucu>:3000/kurulum`) tasarlayın: katları, odaları ve oda tiplerini oradan tanımlarsınız, katlar blok blok çizilir; uygulama kurulumu kendiliğinden alır.
 
 ### ▶️ Canlı demo
 - PMS: **https://tunagirit.github.io/renstek-pms/**

@@ -269,6 +269,8 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .room:hover .rb{stroke:var(--on-surface-v)}
 .room.sel .rb{stroke:var(--primary);stroke-width:3}
 .room.dim{opacity:.25;cursor:not-allowed}
+.room .re{stroke:var(--outline);stroke-width:2;stroke-linecap:square;transition:stroke .12s}
+.room.grid:hover .re{stroke:var(--on-surface-v)}.room.grid.sel .re{stroke:var(--primary);stroke-width:3.5}
 .room text,.room path,.room g{pointer-events:none}
 .enter .room{animation:roomIn .3s var(--emph) both;animation-delay:calc(var(--i) * 6ms + 40ms)}
 @keyframes roomIn{from{opacity:0}to{opacity:1}}
@@ -467,12 +469,14 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 </svg>
 
 <!-- renstek-sync:start -->
-<script data-app="renstek-pms" data-keys="renstek-pms-v1">
+<script data-app="renstek-pms" data-keys="renstek-pms-v1" data-ro="renstek-setup-v1">
 /* =====================================================================
    RenstekSync — Renstek uygulamaları için sunucu eşitleme katmanı
    - Uygulama Renstek Server'dan açıldıysa (aynı adreste /api/health
      cevap veriyorsa) verileri sunucudan alır, değişiklikleri gönderir,
      başka cihazlardaki değişiklikleri anında uygular.
+   - data-ro ile verilen anahtarlar (ör. işletme kurulumu) yalnızca okunur:
+     sunucudan alınır, cihazdan asla gönderilmez.
    - GitHub Pages ya da dosyadan açıldıysa hiçbir şey yapmaz (demo modu).
    - Bağlantı koparsa değişiklikler tarayıcıda bekler, bağlantı gelince
      gönderilir. Aynı anda yapılan değişiklikler birleştirilir.
@@ -482,6 +486,8 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
   'use strict';
   const KEYS = (document.currentScript && document.currentScript.dataset.keys || '').split(',').map(s => s.trim()).filter(Boolean);
   const APP = (document.currentScript && document.currentScript.dataset.app) || 'app';
+  const RO = (document.currentScript && document.currentScript.dataset.ro || '').split(',').map(s => s.trim()).filter(Boolean);
+  const ALL = KEYS.concat(RO);
   const META = k => '__rs_meta:' + k;
   const store = window.localStorage;
   const rawSet = Storage.prototype.setItem;
@@ -489,6 +495,7 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
   const CLIENT = (() => { let id = sessionStorage.getItem('__rs_client'); if (!id) { id = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('__rs_client', id); } return id; })();
   const S = { mode: 'demo', online: false, pending: new Set(), meta: {}, chain: {}, timers: {}, listeners: new Set() };
   const api = { mode: () => S.mode, online: () => S.online, onStatus: fn => S.listeners.add(fn), ready: null, flush: () => Promise.all(KEYS.map(k => queue(k))) };
+  api.ro = RO.slice();
   window.RenstekSync = api;
 
   const offlineHost = /(^|\.)github\.io$/i.test(location.hostname) || location.protocol === 'file:';
@@ -584,8 +591,21 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
   }
   function retryLater(k) { S.pending.add(k); status(); clearTimeout(S.timers[k]); S.timers[k] = setTimeout(() => queue(k), 4000); }
 
+  // Salt okunur anahtar: sunucudaki hali aynen alınır; sunucuda yoksa cihazdan da silinir.
+  async function pullRO(k) {
+    let res;
+    try { res = await req('GET', `/api/docs/${encodeURIComponent(k)}`); } catch (e) { setOnline(false); return; }
+    setOnline(true);
+    if (res.status !== 200 || !res.body) return;
+    const text = res.body.data == null ? null : JSON.stringify(res.body.data);
+    S.meta[k] = { version: res.body.version || 0, snap: text }; saveMeta(k);
+    const old = rawGet.call(store, k);
+    if (text == null) { if (old != null) { store.removeItem(k); if (S.booted) window.dispatchEvent(new StorageEvent('storage', { key: k, oldValue: old, newValue: null, storageArea: store, url: location.href })); } }
+    else writeLocal(k, text);
+  }
   // Sunucudaki yeni sürümü çeker; bekleyen yerel değişiklik varsa üzerine uygular.
   async function pull(k) {
+    if (RO.includes(k)) return pullRO(k);
     let res;
     try { res = await req('GET', `/api/docs/${encodeURIComponent(k)}`); } catch (e) { setOnline(false); return; }
     setOnline(true);
@@ -605,8 +625,8 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
   /* ---------- canlı olaylar ---------- */
   function listen() {
     const es = new EventSource(`/api/events?app=${encodeURIComponent(APP)}&client=${CLIENT}`);
-    es.addEventListener('hello', e => { setOnline(true); const d = JSON.parse(e.data); KEYS.forEach(k => { const s = (d.docs || []).find(x => x.key === k); if (!s || s.version !== S.meta[k].version || S.pending.has(k)) S.chain[k] = (S.chain[k] || Promise.resolve()).then(() => sync(k)).then(() => pull(k)).catch(() => {}); }); });
-    es.addEventListener('doc', e => { const d = JSON.parse(e.data); if (!KEYS.includes(d.key) || d.client === CLIENT || d.version === S.meta[d.key].version) return; S.chain[d.key] = (S.chain[d.key] || Promise.resolve()).then(() => pull(d.key)).catch(() => {}); });
+    es.addEventListener('hello', e => { setOnline(true); const d = JSON.parse(e.data); RO.forEach(k => { const s = (d.docs || []).find(x => x.key === k); if ((s ? s.version : 0) !== S.meta[k].version) S.chain[k] = (S.chain[k] || Promise.resolve()).then(() => pull(k)).catch(() => {}); }); KEYS.forEach(k => { const s = (d.docs || []).find(x => x.key === k); if (!s || s.version !== S.meta[k].version || S.pending.has(k)) S.chain[k] = (S.chain[k] || Promise.resolve()).then(() => sync(k)).then(() => pull(k)).catch(() => {}); }); });
+    es.addEventListener('doc', e => { const d = JSON.parse(e.data); if (!ALL.includes(d.key) || d.client === CLIENT || d.version === S.meta[d.key].version) return; S.chain[d.key] = (S.chain[d.key] || Promise.resolve()).then(() => pull(d.key)).catch(() => {}); });
     es.onerror = () => setOnline(false);
   }
   addEventListener('online', () => KEYS.forEach(queue));
@@ -636,8 +656,8 @@ table.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
     } catch (e) {}
     if (!h || h.app !== 'renstek-server') return; // demo modu
     S.mode = 'server'; S.online = true;
-    KEYS.forEach(k => { S.meta[k] = loadMeta(k); });
-    await Promise.all(KEYS.map(k => pull(k)));
+    ALL.forEach(k => { S.meta[k] = loadMeta(k); });
+    await Promise.all(ALL.map(k => pull(k)));
     S.booted = true;
     listen(); status();
     // Açılıştan önce bekleyen yerel değişiklikleri gönder
@@ -651,7 +671,7 @@ RenstekSync.ready.then(() => {
 /* =====================================================================
    Renstek PMS — v1.0.1  (yönetim paneli)
    ===================================================================== */
-const VERSION = '1.0.3';
+const VERSION = '1.1.0';
 const KEY = 'renstek-pms-v1';
 
 /* ---------- küçük yardımcılar ---------- */
@@ -696,6 +716,37 @@ const HK = { clean:{ n:'Temiz', i:'check' }, dirty:{ n:'Kirli', i:'clean' }, ins
 let S = null;
 try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
 if (!S || !S.rooms) { S = seed(); }
+
+/* ---------- sunucudaki işletme kurulumu (Renstek Server → Kurulum) ----------
+   Katlar orada blok blok çizilir; oda tipleri, odalar ve kat planı buraya uygulanır. */
+const SETUP_KEY = 'renstek-setup-v1';
+function readSetup() { try { const c = JSON.parse(localStorage.getItem(SETUP_KEY) || 'null'); return c && c.done ? c : null; } catch (e) { return null; } }
+function applySetup() {
+  const c = readSetup(); if (!c || S.setupRev === c.rev) return false;
+  S.biz = c.biz;
+  if (c.biz === 'rest' || !(c.floors || []).some(f => Object.keys(f.rooms || {}).length)) { S.setupRev = c.rev; return true; }
+  const fresh = !!c.wipe && S.wipeId !== c.wipe;
+  if (fresh) { S.res = []; S.maint = []; S.vip = {}; S.log = []; S.wipeId = c.wipe; }   // demo verileri silinir
+  S.hotel = { ...S.hotel, name: c.name || S.hotel.name, city: c.city || '', stars: +c.stars || S.hotel.stars, cin: c.cin || S.hotel.cin, cout: c.cout || S.hotel.cout };
+  S.types = Object.fromEntries(Object.entries(c.types || {}).map(([k, t]) => [k, { n: t.n, cap: +t.cap || 2, base: +t.base || 0 }]));
+  const old = Object.fromEntries(S.rooms.map(r => [r.no, r])), first = Object.keys(S.types)[0], rooms = [], plan = [];
+  const top = cells => cells.map(k => k.split(',').map(Number)).sort((a, b) => a[1] - b[1] || a[0] - b[0])[0] || [0, 0];
+  c.floors.forEach((f, i) => {
+    const list = Object.values(f.rooms || {}).filter(r => r.cells && r.cells.length).map(r => ({ r, a: top(r.cells) })).sort((x, y) => x.a[1] - y.a[1] || x.a[0] - y.a[0]);
+    list.forEach(({ r }, idx) => { const o = old[+r.no]; rooms.push({ no: +r.no, floor: i + 1, row: 0, idx, type: S.types[r.type] ? r.type : first, feats: (r.feats || []).slice(), hk: o && !fresh ? o.hk : 'clean', note: o && !fresh ? o.note : '' }); });
+    plan.push({ w: f.w, h: f.h, cells: f.cells || {}, rooms: Object.fromEntries(list.map(({ r }) => [+r.no, r.cells])) });
+  });
+  // plandan kaldırılan ama rezervasyonu süren odalar listede kalır
+  const nos = new Set(rooms.map(r => r.no));
+  S.rooms.forEach(r => { if (!nos.has(r.no) && S.res.some(x => x.room === r.no && (x.status === 'confirmed' || x.status === 'inhouse'))) rooms.push({ ...r, floor: Math.min(r.floor, plan.length), orphan: true }); });
+  S.rooms = rooms; S.plan = plan;
+  S.structure = { floors: plan.length, rows: 1, perRow: Math.max(1, ...plan.map((x, i) => rooms.filter(r => r.floor === i + 1).length)) };
+  const maids = S.staff.filter(x => x.role === 'Oda görevlisi').map(x => x.id);
+  for (let f = 1; f <= plan.length; f++) if (!S.hkFloor[f]) S.hkFloor[f] = maids[(f - 1) % Math.max(1, maids.length)] || '';
+  S.setupRev = c.rev;
+  return true;
+}
+if (applySetup()) save();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const due = r => r.total + (r.extra || 0);
 function log(msg, icon = 'hist') { S.log.unshift({ t: Date.now(), msg, icon }); S.log = S.log.slice(0, 60); }
@@ -708,6 +759,15 @@ const UI = {
   rooms: { floor: 'ALL', type: 'ALL', feat: 'ALL', q: '', bulk: new Set() },
   mt: 'open', hkFloor: 'ALL', guests: { q: '' }, priceType: 'DLX'
 };
+function fixUI() {   // kurulum değişince kat ve oda tipi seçimleri geçerli kalsın
+  const n = S.structure.floors;
+  UI.floor = clamp(UI.floor, 1, n); if (UI.tapeFloor !== 'ALL') UI.tapeFloor = clamp(UI.tapeFloor, 1, n);
+  if (UI.hkFloor !== 'ALL' && UI.hkFloor > n) UI.hkFloor = 'ALL';
+  if (!S.types[UI.priceType]) UI.priceType = Object.keys(S.types)[0];
+  if (UI.q.type !== 'ALL' && !S.types[UI.q.type]) UI.q.type = 'ALL';
+  if (UI.rooms.type !== 'ALL' && !S.types[UI.rooms.type]) UI.rooms.type = 'ALL';
+  UI.sel.forEach(no => { if (!room(no)) UI.sel.delete(no); });
+}
 
 /* ---------- oda üretimi ---------- */
 function defaultTypes() {
@@ -1066,7 +1126,43 @@ function roomState(r) {
   const capOk = S.types[r.type].cap >= 1;
   return { k: 'free', fill: 'var(--surface-c-low)', ink: 'var(--on-surface)', sub: S.types[r.type].n, dim: !(typeOk && featOk && capOk) };
 }
+/* kurulumda blok blok çizilen kat planı */
+function gridPlanSVG(f) {
+  const pl = S.plan[f - 1], cs = 64, W = pl.w * cs, H = pl.h * cs, L = 'var(--outline)';
+  let s = `<svg class="plan" viewBox="-6 -6 ${W + 12} ${H + 12}" xmlns="http://www.w3.org/2000/svg" font-family="Roboto Flex, system-ui, sans-serif" style="min-width:${Math.min(900, W)}px">
+    <defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--on-amber-container)" stroke-width="2" opacity=".18"/></pattern></defs>`;
+  for (const [k, v] of Object.entries(pl.cells)) {
+    const [x, y] = k.split(',').map(Number), X = x * cs, Y = y * cs;
+    if (v === 's') { s += `<rect x="${X}" y="${Y}" width="${cs}" height="${cs}" style="fill:var(--surface-c-high)"/>`; for (let i = 1; i < 5; i++) s += `<line x1="${X + 8}" y1="${Y + i * cs / 5}" x2="${X + cs - 8}" y2="${Y + i * cs / 5}" style="stroke:var(--outline)" stroke-width="1.5"/>`; }
+    else if (v === 'e') s += `<rect x="${X}" y="${Y}" width="${cs}" height="${cs}" style="fill:var(--surface-c-high)"/><rect x="${X + 14}" y="${Y + 14}" width="${cs - 28}" height="${cs - 28}" rx="4" fill="none" style="stroke:var(--outline)" stroke-width="1.5"/><text x="${X + cs / 2}" y="${Y + cs / 2 + 4}" text-anchor="middle" font-size="10" style="fill:var(--outline)">ASN</text>`;
+    else s += `<rect x="${X}" y="${Y}" width="${cs}" height="${cs}" style="fill:${v === 'c' ? 'var(--surface-c)' : v === 'o' ? 'var(--secondary-container)' : 'var(--on-surface-v)'}"${v === 'o' ? ' opacity=".45"' : ''}/>`;
+  }
+  const byNo = Object.fromEntries(S.rooms.map(r => [r.no, r]));
+  Object.entries(pl.rooms).forEach(([no, cells], n) => {
+    const r = byNo[no]; if (!r || !cells.length) return;
+    const k = roomState(r), own = new Set(cells), pts = cells.map(c => c.split(',').map(Number));
+    const [ax, ay] = pts.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0])[0], by = Math.max(...pts.map(p => p[1])), bx = Math.min(...pts.filter(p => p[1] === by).map(p => p[0]));
+    let g = '', e = '';
+    pts.forEach(([x, y]) => {
+      const X = x * cs, Y = y * cs;
+      g += `<rect class="rbc" x="${X - .5}" y="${Y - .5}" width="${cs + 1}" height="${cs + 1}" style="fill:${k.fill}"/>${k.hatch ? `<rect x="${X}" y="${Y}" width="${cs}" height="${cs}" fill="url(#hatch)"/>` : ''}`;
+      const ed = (nx, ny, x1, y1, x2, y2) => { if (!own.has(nx + ',' + ny)) e += `<line class="re" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; };
+      ed(x, y - 1, X, Y, X + cs, Y); ed(x, y + 1, X, Y + cs, X + cs, Y + cs); ed(x - 1, y, X, Y, X, Y + cs); ed(x + 1, y, X + cs, Y, X + cs, Y + cs);
+    });
+    const X = ax * cs, Y = ay * cs, wide = own.has((ax + 1) + ',' + ay);
+    const sub = String(k.sub || ''), subT = wide || sub.length <= 9 ? sub : sub.slice(0, 8) + '…';
+    const icons = by > ay ? r.feats.slice(0, wide ? 4 : 2).map((fk, j) => `<svg x="${bx * cs + 8 + j * 18}" y="${by * cs + cs - 24}" width="15" height="15" viewBox="0 0 24 24" fill="none" style="stroke:${k.ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><use href="#i-${FEAT[fk].i}"/></svg>`).join('') : '';
+    const hk = r.hk === 'dirty' && k.k !== 'mt' ? `<circle cx="${X + (wide ? 2 * cs : cs) - 12}" cy="${Y + 12}" r="5" style="fill:var(--amber)"/>` : '';
+    s += `<g class="room grid${k.k === 'sel' ? ' sel' : ''}${k.dim ? ' dim' : ''}" data-a="proom" data-no="${r.no}" data-k="${k.k}" style="--i:${n}">${g}${e}
+      <text x="${X + 8}" y="${Y + 24}" font-size="${String(r.no).length > 4 ? 15 : 18}" font-weight="850" style="fill:${k.ink}">${r.no}</text>
+      <text x="${X + 8}" y="${Y + 41}" font-size="10.5" font-weight="550" style="fill:${k.ink}" opacity=".85">${esc(subT)}</text>
+      ${k.k === 'mt' ? `<svg x="${X + cs - 26}" y="${Y + 8}" width="17" height="17" viewBox="0 0 24 24" fill="none" style="stroke:${k.ink}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-build"/></svg>` : hk}${icons}</g>`;
+  });
+  void L;
+  return s + '</svg>';
+}
 function planSVG(f) {
+  if (S.plan && S.plan[f - 1]) return gridPlanSVG(f);
   const st = S.structure, list = S.rooms.filter(r => r.floor === f);
   const W = P * 2 + STAIR + st.perRow * RW, H = P * 2 + st.rows * RH + CW;
   const x0 = P + STAIR, yA = P, yC = P + RH, yB = P + RH + CW;
@@ -1432,12 +1528,14 @@ PAGE_FN.ayarlar = () => {
       <div class="grid" style="gap:10px"><div class="tf"><label>Otel adı</label><input data-in="hName" value="${esc(h.name)}"></div>
         <div class="grid g3" style="gap:10px"><div class="tf"><label>Şehir</label><input data-in="hCity" value="${esc(h.city)}"></div><div class="tf"><label>Giriş saati</label><input type="time" data-in="hCin" value="${h.cin}"></div><div class="tf"><label>Çıkış saati</label><input type="time" data-in="hCout" value="${h.cout}"></div></div>
         <div class="between"><span>Yıldız</span><div class="row" style="gap:2px">${[1,2,3,4,5].map(i => `<button class="ibtn" data-a="stars" data-v="${i}" style="color:${i <= h.stars ? 'var(--amber)' : 'var(--outline-v)'}"><svg class="ic" style="${i <= h.stars ? 'fill:currentColor' : ''}"><use href="#i-star"/></svg></button>`).join('')}</div></div></div></div>
-    <div class="card stg" style="--i:1"><h3>${ic('plan')} Bina yapısı</h3>
+    ${S.plan ? `<div class="card stg" style="--i:1"><h3>${ic('plan')} Bina yapısı</h3>
+      <p class="muted" style="font-size:13px;margin:0 0 12px">${S.structure.floors} kat · ${S.rooms.length} oda · ${Object.keys(S.types).length} oda tipi. Katlar, odalar ve oda tipleri Renstek Server'daki işletme kurulumunda blok blok çizilir; değişiklikler buraya kendiliğinden gelir.</p>
+      <a class="btn btn-tonal" href="/kurulum" target="_blank" rel="noopener">${ic('plan', 's')} Kat planını düzenle</a></div>` : `    <div class="card stg" style="--i:1"><h3>${ic('plan')} Bina yapısı</h3>
       <div class="grid g3" style="gap:10px"><div class="tf"><label>Kat sayısı</label><input type="number" id="stF" min="1" max="30" value="${st.floors}"></div>
         <div class="tf"><label>Kattaki sıra</label><select id="stR"><option value="1" ${st.rows === 1 ? 'selected' : ''}>1 sıra</option><option value="2" ${st.rows === 2 ? 'selected' : ''}>2 sıra</option></select></div>
         <div class="tf"><label>Sıradaki oda</label><input type="number" id="stP" min="2" max="20" value="${st.perRow}"></div></div>
       <div class="muted" style="font-size:12.5px;margin:10px 0">Mevcut odaların tip, özellik ve notları korunur. Kaldırılan odalardaki rezervasyonlar silinmez, listede kalır.</div>
-      <button class="btn btn-tonal" data-a="saveStruct">Yapıyı güncelle (${st.floors * st.rows * st.perRow} oda)</button></div>
+      <button class="btn btn-tonal" data-a="saveStruct">Yapıyı güncelle (${st.floors * st.rows * st.perRow} oda)</button>${RenstekSync.mode() === 'server' ? `<div class="muted" style="font-size:12.5px;margin-top:12px;padding-top:10px;border-top:var(--border)">Katları blok blok çizmek için <a href="/kurulum" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600">sunucudaki kurulumu</a> açın.</div>` : ''}</div>`}
     <div class="card stg" style="--i:2"><h3>${ic('group')} Personel <button class="btn btn-text btn-sm act" data-a="addStaff">${ic('plus', 's')} Ekle</button></h3>
       <div class="list">${S.staff.map(p => `<div class="li" style="cursor:default"><div class="av" style="background:var(--secondary-container);color:var(--on-secondary-container)">${avatar(p.name)}</div>
         <div class="t"><div class="grid g2" style="gap:8px"><div class="tf" style="padding:6px 10px;border-radius:12px"><input data-in="stName" data-id="${p.id}" value="${esc(p.name)}"></div>
@@ -1494,7 +1592,7 @@ function roomDlg(no) {
   const r = room(no); if (!r) return;
   const up = S.res.filter(x => x.room === r.no && live(x) && x.out >= TODAY).sort((a, b) => a.in < b.in ? -1 : 1);
   const ms = S.maint.filter(m => m.rooms.includes(r.no) && m.status !== 'done').sort((a, b) => a.from < b.from ? -1 : 1);
-  openDlg(`${dhead(r.no, `Oda ${r.no}`, `${r.floor}. kat · ${r.row === 0 ? 'A blok (deniz cephesi)' : 'B blok'} · bu gece ${money(rate(r.type, TODAY))}`)}
+  openDlg(`${dhead(r.no, `Oda ${r.no}`, `${r.floor}. kat · ${S.plan ? S.types[r.type].n + (r.orphan ? ' · kat planında yok' : '') : r.row === 0 ? 'A blok (deniz cephesi)' : 'B blok'} · bu gece ${money(rate(r.type, TODAY))}`)}
     <div class="grid g2" style="gap:12px">
       <div class="tf"><label>Oda tipi</label><select id="rmType">${Object.entries(S.types).map(([k, v]) => `<option value="${k}" ${r.type === k ? 'selected' : ''}>${v.n} · ${v.cap} kişi</option>`).join('')}</select></div>
       <div class="tf"><label>Oda notu (sadece personel görür)</label><input id="rmNote" value="${esc(r.note)}" placeholder=" "></div>
@@ -1665,7 +1763,7 @@ const A = {
   import: () => openDlg(`${dhead(ic('down', 'l'), 'İçe aktar', 'Mevcut verinin yerine geçer')}<div class="tf"><label>Yedek JSON'unu yapıştırın</label><textarea id="impTxt" rows="8"></textarea></div><div class="dfoot"><button class="btn btn-text" data-a="close">Vazgeç</button><button class="btn btn-filled" data-a="doImport">İçe aktar</button></div>`),
   doImport: () => { try { const d = JSON.parse($('#impTxt').value); if (!d.rooms || !d.res || !d.types) throw 0; S = d; save(); closeDlg(); applyTheme(); applyMotion(); UI.sel.clear(); go('panel'); toast('Veri içe aktarıldı'); } catch (e) { toast('Geçersiz yedek verisi'); } },
   reset: () => openDlg(`${dhead(ic('alert', 'l'), 'Demo veriye sıfırla', 'Tüm rezervasyonlar, bakım kayıtları ve ayarlar silinir')}<div class="muted">Bu işlem geri alınamaz. Önce “Dışa aktar” ile yedek almanız önerilir.</div><div class="dfoot"><button class="btn btn-text" data-a="close">Vazgeç</button><button class="btn btn-err" data-a="doReset">Sıfırla</button></div>`),
-  doReset: () => { const th = S.theme, mo = S.motion; S = seed(); S.theme = th; S.motion = mo; save(); closeDlg(); UI.sel.clear(); go('panel'); toast('Demo veri yüklendi'); }
+  doReset: () => { const th = S.theme, mo = S.motion; S = seed(); S.theme = th; S.motion = mo; applySetup(); fixUI(); save(); closeDlg(); UI.sel.clear(); go('panel'); toast('Demo veri yüklendi'); }
 };
 
 /* ---------- input olayları ---------- */
@@ -1725,7 +1823,12 @@ addEventListener('resize', fitKroki);
 
 /* ---------- başlat ---------- */
 applyTheme(); applyMotion(); save();
-addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { S = JSON.parse(e.newValue); render(); } catch (x) {} });
+addEventListener('storage', e => {
+  if (e.key === SETUP_KEY) { if (applySetup()) { save(); fixUI(); render(); toast('İşletme kurulumu güncellendi'); } return; }
+  if (e.key !== KEY || !e.newValue) return;
+  try { S = JSON.parse(e.newValue); if (applySetup()) save(); fixUI(); render(); } catch (x) {}
+});
+fixUI();
 UI.page = PAGES.find(p => p.id === location.hash.slice(1)) ? location.hash.slice(1) : 'panel';
 render();
 setTimeout(() => $('#splash').classList.add('gone'), S.motion === 'off' ? 50 : 850);
