@@ -1,13 +1,15 @@
 # Değişiklik Günlüğü
 
-## [1.4.1] – 2026-12-15
+## [1.0.9] – 2026-12-15
+
+> Sürüm numaraları baştan sıralı hale getirildi (1.0.0 → 1.0.9 → 1.1.0 …). Bu sürüm önce v1.4.1 olarak yayımlanmıştı.
 
 ### Eklenenler
 - **Yeni sürüm bildirimi her cihazda:** Renstek Server güncellenince açık ekranlarda (tarayıcı, ana ekran uygulaması, iPhone/iPad dahil) "Yeni sürüm yüklendi · **Yenile**" bildirimi çıkar; uzun süre açık kalan kasa ve telefonlar da yeni sürüme geçer
 - Windows, macOS ve Linux uygulamasında sunucuda yeni kurulum dosyası varsa "**Güncelle**" bildirimi; uygulama kendini günceller
 - **macOS:** güncelleme artık uygulamanın içinden kurulur; disk görüntüsünü açıp sürüklemek gerekmez
 - **Linux (deb):** güncelleme sistemin yönetici şifresi penceresiyle uygulamanın içinden kurulur
-## [1.4.0] – 2026-12-15
+## [1.0.8] – 2026-12-15
 
 ### Eklenenler
 - **Renstek PMSM ile çalışma:** otel personelinin telefondan yaptığı temizlik, kontrol, arıza, minibar ve kayıp eşya kayıtları PMS'te anında görünür. Kat hizmetleri sayfasında odanın üzerine gelince kimin ne zaman temizlediği, temizlenmekte olan odalar **Temizleniyor** olarak görünür
@@ -18,24 +20,24 @@
 ### Düzeltmeler
 - Kurulum demo verileri silinmeden uygulandığında, kurulumdan kaldırılan ama rezervasyonu süren odalar hata veriyordu
 
-## [1.3.0] – 2026-12-15
+## [1.0.7] – 2026-12-15
 
 ### Eklenenler
 - **macOS ve Linux uygulamaları:** Renstek PMS artık Windows'un yanında macOS (`renstek-pms-<sürüm>-macos.dmg`, Apple Silicon ve Intel) ve Linux (`-linux.AppImage`, `-linux.deb`) için de kurulur. Hepsi sunucunun ana sayfasındaki **Cihaz uygulamaları** bölümünden indirilir; macOS ve Linux (AppImage) uygulaması da **Yeni sürüm bulundu** deyip kendini günceller
 
-## [1.2.1] – 2026-12-15
+## [1.0.6] – 2026-12-15
 
 ### Eklenenler
 - **Uygulama içinden güncelleme:** sunucuya yeni sürüm gelince (sunucuda `update.sh`) uygulama açılışta **Yeni sürüm bulundu** der; **Güncelle** ile yeni kurulum indirilir, kendiliğinden kurulur ve Renstek PMS yeniden açılır. Uygulama açıkken de yarım saatte bir denetlenir, üstte bildirim çıkar
 - **Sunucu** → **Güncellemeleri kontrol et**
 
-## [1.2.0] – 2026-12-15
+## [1.0.5] – 2026-12-15
 
 ### Eklenenler
 - **Windows uygulaması:** `renstek-pms-<sürüm>-setup.exe` ile Renstek PMS kendi uygulaması olarak kurulur (Rust/Tauri). İlk açılışta sunucu ağda otomatik aranır ya da IP adresi yazılır; adres saklanır, sonraki açılışlarda doğrudan bağlanır. Dosya Renstek Server ana sayfasındaki **Cihaz uygulamaları** bölümünden indirilebilir
 - Uygulamanın içinde üstte **Sunucu** düğmesi: bağlı sunucuyu değiştirir
 
-## [1.1.0] – 2026-12-15
+## [1.0.4] – 2026-12-15
 
 ### Eklenenler
 - **Renstek Server kurulumu:** sunucudan açıldığında otel adı, oda tipleri (kapasite, gecelik fiyat), katlar ve odalar sunucudaki işletme kurulumundan gelir; değişiklikler sayfa yenilemeden uygulanır
