@@ -1,28 +1,28 @@
-<p align="center"><img src="assets/icon.svg" width="72" alt="Renstek PMS"></p>
-<h1 align="center">renstek pms</h1>
-
 <p align="center">
-  <b>A hotel management system built around your floor plan.</b><br/>
-  Reservations, maintenance, housekeeping, pricing and guests — one panel for the whole hotel.
+  <img src="docs/afis.png" alt="Renstek PMS">
 </p>
 
 <p align="center">
-  <a href="https://tunagirit.github.io/renstek-pms/"><img src="https://img.shields.io/badge/▶_PMS_live_demo-F26B1F?style=for-the-badge" alt="PMS live demo"></a>
+  <a href="https://tunagirit.github.io/renstek-pms/"><img src="https://img.shields.io/badge/▶_Live_demo-F26B1F?style=for-the-badge" alt="▶ Live demo"></a>
   &nbsp;
-  <a href="https://tunagirit.github.io/renstek-pos/"><img src="https://img.shields.io/badge/▶_POS_live_demo-111827?style=for-the-badge" alt="POS live demo"></a>
-  &nbsp;
-  <img src="https://img.shields.io/badge/version-v0.10.1-455a64?style=for-the-badge" alt="v0.10.1">
+  <a href="https://github.com/tunagirit/renstek-pms/releases/latest"><img src="https://img.shields.io/badge/⬇_Download-111827?style=for-the-badge" alt="⬇ Download"></a>
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/design-Renstek%20·%20Inter-F26B1F" alt="Corporate design">
-  <img src="https://img.shields.io/badge/lang-TR-546e7a" alt="TR">
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
+  <img src="https://img.shields.io/badge/CSS-663399?style=for-the-badge&logo=css&logoColor=white" alt="CSS">
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/Tauri-24C8DB?style=for-the-badge&logo=tauri&logoColor=white" alt="Tauri">
+</p>
+
+<p align="center">
+  <a href="https://github.com/tunagirit/renstek-pms/releases/latest"><img src="https://img.shields.io/github/v/release/tunagirit/renstek-pms?label=version&color=F26B1F" alt="Latest version"></a>
+  <img src="https://img.shields.io/badge/Windows_%7C_macOS_%7C_Linux_%7C_Web-455a64" alt="Windows | macOS | Linux | Web">
   <img src="https://img.shields.io/badge/license-All%20rights%20reserved-b71c1c" alt="All rights reserved">
 </p>
 
-<p align="center">
-  <a href="#english">English</a> · <a href="#türkçe">Türkçe</a>
-</p>
+<p align="center"><a href="#english">English</a> · <a href="#türkçe">Türkçe</a></p>
 
 <p align="center">
   <img src="docs/panel.png" width="49%" alt="Overview">
